@@ -1,3 +1,8 @@
+#variaveis de ambiente
 .env
 
+#tokens sensíveis
 ml_token.json
+
+#bibliotecas
+node_modules
