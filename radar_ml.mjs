@@ -1,18 +1,6 @@
-import "dotenv/config";
+import { obterAccessToken } from "./auth_ml.mjs";
 
 const BASE_URL = "https://api.mercadolibre.com";
-const ACCESS_TOKEN = process.env.ML_ACCESS_TOKEN;
-
-if (!ACCESS_TOKEN) {
-  console.error("Defina a variável de ambiente ML_ACCESS_TOKEN antes de rodar.");
-  process.exit(1);
-}
-
-const HEADERS = {
-  Authorization: `Bearer ${ACCESS_TOKEN}`,
-  Accept: "application/json",
-  "User-Agent": "RadarProdutos/1.0",
-};
 
 function calcularMediana(valores) {
   if (!valores.length) return 0;
@@ -23,11 +11,25 @@ function calcularMediana(valores) {
     : ordenados[meio];
 }
 
-async function fetchJson(url) {
+async function montarHeaders(forcarRenovacao = false) {
+  const token = await obterAccessToken({ forcarRenovacao });
+  return {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/json",
+    "User-Agent": "RadarProdutos/1.0",
+  };
+}
+
+async function fetchJson(url, tentativa = 1) {
+  const headers = await montarHeaders(tentativa > 1);
   const resp = await fetch(url, {
-    headers: HEADERS,
+    headers,
     signal: AbortSignal.timeout(10000),
   });
+
+  if (resp.status === 401 && tentativa === 1) {
+    return fetchJson(url, 2);
+  }
 
   const texto = await resp.text();
   let json = null;
