@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { MongoClient } from 'mongodb';
 
 const uri = process.env.MONGO_URI;
+const nomeDb = process.env.NOME_DB;
 
 let client;
 
@@ -10,7 +11,7 @@ export async function getDb(){
         client = new MongoClient(uri);
         await client.connect();
     }
-    return client.db('pandora');
+    return client.db(nomeDb);
 }
 
 export async function closeDb() {
@@ -30,4 +31,3 @@ export async function inserirTrends(termo) {
    return resultado;
 }
 
-inserirTrends().catch(console.error);
