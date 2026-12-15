@@ -2,22 +2,32 @@ import 'dotenv/config';
 import { MongoClient } from 'mongodb';
 
 const uri = process.env.MONGO_URI;
-const client = new MongoClient(uri);
 
-async function conectarDb(){
-    try{
+let client;
+
+export async function getDb(){
+    if(!client){
+        client = new MongoClient(uri);
         await client.connect();
-        console.log('banco de dados conectado');
-        const db = client.db('pandora');
-        const colecao = db.collection('itens');
-        const resultado = await colecao.insertOne({
-            nome:'Teste',
-            criadoEM: new Date(),
-        });
-        console.log('Inserido na coleção com _id',resultado.insertedId);
-    }finally{
+    }
+    return client.db('pandora');
+}
+
+export async function closeDb() {
+    if(client){
         await client.close();
+        client = undefined;
     }
 }
 
-conectarDb().catch(console.error);
+export async function inserirTrends(termo) {
+   const db = await getDb();
+   const colecao = db.collection('trends_ml')
+   const resultado = await colecao.insertOne({
+        data: new Date().toISOString().slice(0,10),
+        termo
+   });
+   return resultado;
+}
+
+inserirTrends().catch(console.error);
