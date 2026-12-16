@@ -1,5 +1,6 @@
 import { obterAccessToken } from "./auth_ml.mjs";
 import { inserirTrends, closeDb } from "./db.js";
+import { enviarEmail } from "./enviaremail.js";
 
 const BASE_URL = "https://api.mercadolibre.com";
 
@@ -24,6 +25,7 @@ async function fetchJson(url, tentativa = 1) {
   }
 
   const texto = await resp.text();
+
   let json = null;
   try {
     json = JSON.parse(texto);
@@ -57,6 +59,7 @@ async function verTendencias(categoriaId = null) {
   const { status, json, rawText } = await fetchJson(url);
   console.log(`Status HTTP: ${status}`);
   if (status === 200 && Array.isArray(json)) {
+    await enviarEmail(json);
     for (const item of json.slice(0, 15)) {
       await inserirTrends(item.keyword);
       console.log(`  Termo: ${item.keyword} | URL: ${item.url}`);
@@ -71,7 +74,7 @@ async function verTendencias(categoriaId = null) {
 
 async function main() {
   await listarCategorias();
-  await verTendencias().finally(()=>closeDb());
+  await verTendencias().finally(() => closeDb());
 }
 
 main().catch(console.error);
