@@ -22,12 +22,13 @@ export async function closeDb() {
 }
 
 
-export async function inserirTrends(termo) {
+export async function inserirTrends(termo, posicao) {
    const db = await getDb();
    const colecao = db.collection('trends_ml')
    const resultado = await colecao.insertOne({
         data: new Date().toISOString().slice(0,10),
-        termo
+        termo,
+        posicao
    });
    return resultado;
 }

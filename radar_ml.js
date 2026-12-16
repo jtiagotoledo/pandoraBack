@@ -60,8 +60,8 @@ async function verTendencias(categoriaId = null) {
   console.log(`Status HTTP: ${status}`);
   if (status === 200 && Array.isArray(json)) {
     await enviarEmail(json);
-    for (const item of json.slice(0, 15)) {
-      await inserirTrends(item.keyword);
+    for (const [i,item] of json.entries()) {
+      await inserirTrends(item.keyword,i+1);
       console.log(`  Termo: ${item.keyword} | URL: ${item.url}`);
     }
   } else {
