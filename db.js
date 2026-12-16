@@ -21,6 +21,7 @@ export async function closeDb() {
     }
 }
 
+
 export async function inserirTrends(termo) {
    const db = await getDb();
    const colecao = db.collection('trends_ml')

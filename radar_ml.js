@@ -1,4 +1,5 @@
 import { obterAccessToken } from "./auth_ml.mjs";
+import { inserirTrends, closeDb } from "./db.js";
 
 const BASE_URL = "https://api.mercadolibre.com";
 
@@ -57,6 +58,7 @@ async function verTendencias(categoriaId = null) {
   console.log(`Status HTTP: ${status}`);
   if (status === 200 && Array.isArray(json)) {
     for (const item of json.slice(0, 15)) {
+      await inserirTrends(item.keyword);
       console.log(`  Termo: ${item.keyword} | URL: ${item.url}`);
     }
   } else {
@@ -69,8 +71,7 @@ async function verTendencias(categoriaId = null) {
 
 async function main() {
   await listarCategorias();
-  await verTendencias();
-  await verTendencias("MLB1000");
+  await verTendencias().finally(()=>closeDb());
 }
 
 main().catch(console.error);
