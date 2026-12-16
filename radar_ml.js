@@ -73,8 +73,8 @@ async function verTendencias(categoriaId = null) {
 
 
 async function main() {
-  await listarCategorias();
+  // await listarCategorias();
   await verTendencias().finally(() => closeDb());
 }
 
-main().catch(console.error);
+await main().catch(console.error);
