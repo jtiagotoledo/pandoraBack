@@ -1,6 +1,6 @@
 import { obterAccessToken } from "./auth_ml.mjs";
 import { inserirTrends, closeDb } from "./db.js";
-import { enviarEmail } from "./enviaremail.js";
+import { enviarEmail } from "./enviarEmail.js";
 
 const BASE_URL = "https://api.mercadolibre.com";
 
